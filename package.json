@@ -12,11 +12,14 @@
     "postinstall": "electron-builder install-app-deps",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json --composite false",
-    "typecheck": "npm run typecheck:node && npm run typecheck:web",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json --composite false && tsc --noEmit -p tsconfig.web.json --composite false",
     "lint": "eslint .",
     "build:mac": "electron-vite build && electron-builder --mac",
+    "postbuild:mac": "electron-builder install-app-deps",
     "build:win": "electron-vite build && electron-builder --win",
-    "build:linux": "electron-vite build && electron-builder --linux"
+    "postbuild:win": "electron-builder install-app-deps",
+    "build:linux": "electron-vite build && electron-builder --linux",
+    "postbuild:linux": "electron-builder install-app-deps"
   },
   "dependencies": {
     "better-sqlite3": "^11.10.0",
@@ -45,5 +48,8 @@
     "tailwindcss": "^4.3.2",
     "typescript": "^5.7.2",
     "vite": "^6.0.7"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["better-sqlite3", "electron", "esbuild", "@swc/core"]
   }
 }
