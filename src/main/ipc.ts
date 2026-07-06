@@ -1,0 +1,79 @@
+import { ipcMain, type IpcMainInvokeEvent } from 'electron'
+import { IpcChannels } from '@shared/ipc-channels'
+import type { ActivationResult, GitStatus, GitUser, UsersListResult } from '@shared/types'
+import type { DatabaseService } from './services/database'
+import type { GitService } from './services/git'
+import type { SSHService } from './services/ssh'
+import { AppError, NotFoundError, ValidationError } from './utils/errors'
+import { createUserSchema, idSchema, updateUserSchema } from './utils/validators'
+import { logger } from './services/logger'
+
+interface Dependencies {
+  db: DatabaseService
+  git: GitService
+  ssh: SSHService
+}
+
+function handle<Args extends unknown[], Result>(
+  channel: string,
+  fn: (...args: Args) => Promise<Result> | Result
+): void {
+  ipcMain.handle(channel, async (_event: IpcMainInvokeEvent, ...args: Args) => {
+    try {
+      return await fn(...args)
+    } catch (error) {
+      if (error instanceof AppError) {
+        logger.warn(`${channel} rejected`, { code: error.code, message: error.message })
+        throw new Error(error.message)
+      }
+      logger.error(`${channel} failed unexpectedly`, { error: String(error) })
+      throw new Error('Unexpected error. Check app.log for details.')
+    }
+  })
+}
+
+/** Registers every IPC endpoint. Handlers stay thin — logic lives in services. */
+export function registerIpcHandlers({ db, git, ssh }: Dependencies): void {
+  handle<[], UsersListResult>(IpcChannels.UsersList, () => ({
+    users: db.getUsers(),
+    activeUserId: db.getActiveUserId()
+  }))
+
+  handle<[unknown], GitUser>(IpcChannels.UsersCreate, (input) => {
+    const parsed = createUserSchema.parse(input)
+    return db.createUser(parsed)
+  })
+
+  handle<[unknown, unknown], GitUser>(IpcChannels.UsersUpdate, (rawId, rawUpdates) => {
+    const id = idSchema.parse(rawId)
+    const updates = updateUserSchema.parse(rawUpdates)
+    return db.updateUser(id, updates)
+  })
+
+  handle<[unknown], void>(IpcChannels.UsersDelete, async (rawId) => {
+    const id = idSchema.parse(rawId)
+    const user = db.getUserById(id)
+    if (!user) throw new NotFoundError('GitUser', id)
+    db.deleteUser(id)
+    await ssh.removeConfigBlock(user.sshHostAlias)
+  })
+
+  handle<[unknown], ActivationResult>(IpcChannels.UsersActivate, async (rawId) => {
+    const id = idSchema.parse(rawId)
+    const user = db.getUserById(id)
+    if (!user) throw new NotFoundError('GitUser', id)
+
+    const keyCheck = await ssh.validateKeyPath(user.sshKeyPath)
+    if (!keyCheck.exists) {
+      throw new ValidationError(`SSH key not found at "${user.sshKeyPath}"`)
+    }
+
+    await git.activate(user)
+    await ssh.ensureConfigBlock(user)
+    db.setActiveUserId(id)
+
+    return { activeUserId: id }
+  })
+
+  handle<[], GitStatus>(IpcChannels.GitGetStatus, () => git.getStatus())
+}
