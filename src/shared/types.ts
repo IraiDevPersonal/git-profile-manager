@@ -32,3 +32,8 @@ export interface AppError {
   code: string
   message: string
 }
+
+export interface SshKeyInfo {
+  path: string
+  name: string
+}

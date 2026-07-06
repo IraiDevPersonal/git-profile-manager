@@ -4,7 +4,8 @@ export const IpcChannels = {
   UsersUpdate: 'users:update',
   UsersDelete: 'users:delete',
   UsersActivate: 'users:activate',
-  GitGetStatus: 'git:get-status'
+  GitGetStatus: 'git:get-status',
+  SshListKeys: 'ssh:list-keys'
 } as const
 
 export type IpcChannel = (typeof IpcChannels)[keyof typeof IpcChannels]

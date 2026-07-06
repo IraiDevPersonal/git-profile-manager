@@ -19,7 +19,7 @@ export function UsersPage(): JSX.Element {
 
   const handleActivate = async (id: string): Promise<ActionResult> => {
     const result = await activateUser(id)
-    if (result.ok) showToast({ type: 'success', message: 'Profile activated' })
+    if (result.ok) showToast({ type: 'success', message: 'Perfil activado' })
     return result
   }
 
@@ -29,7 +29,7 @@ export function UsersPage(): JSX.Element {
     setDeleteTarget(null)
     showToast(
       result.ok
-        ? { type: 'success', message: 'Profile deleted' }
+        ? { type: 'success', message: 'Perfil eliminado' }
         : { type: 'error', message: result.error }
     )
   }
@@ -39,7 +39,7 @@ export function UsersPage(): JSX.Element {
     const result = isEdit ? await updateUser(modalState.user.id, input) : await createUser(input)
     if (result.ok) {
       setModalState(null)
-      showToast({ type: 'success', message: isEdit ? 'Profile updated' : 'Profile created' })
+      showToast({ type: 'success', message: isEdit ? 'Perfil actualizado' : 'Perfil creado' })
     }
     return result
   }
@@ -48,20 +48,20 @@ export function UsersPage(): JSX.Element {
     <div className="mx-auto max-w-2xl p-6">
       <header className="mb-5 flex items-start justify-between">
         <div>
-          <h1 className="mb-1 text-xl font-semibold">Git profiles</h1>
+          <h1 className="mb-1 text-xl font-semibold">Perfiles de Git</h1>
           {gitStatus && (
             <p className="text-sm text-neutral-500">
-              System identity: {gitStatus.name ?? 'unset'} &lt;{gitStatus.email ?? 'unset'}&gt;
+              Identidad del sistema: {gitStatus.name ?? 'sin definir'} &lt;{gitStatus.email ?? 'sin definir'}&gt;
             </p>
           )}
         </div>
-        <Button onClick={() => setModalState({ mode: 'create' })}>New profile</Button>
+        <Button onClick={() => setModalState({ mode: 'create' })}>Nuevo perfil</Button>
       </header>
 
       {error && <p className="text-xs text-red-600">{error}</p>}
 
       {loading ? (
-        <p>Loading…</p>
+        <p>Cargando…</p>
       ) : (
         <UserList
           users={users}
@@ -74,29 +74,30 @@ export function UsersPage(): JSX.Element {
 
       <Modal
         open={modalState !== null}
-        title={modalState?.mode === 'edit' ? 'Edit profile' : 'New profile'}
+        title={modalState?.mode === 'edit' ? 'Editar perfil' : 'Nuevo perfil'}
         onClose={() => setModalState(null)}
       >
         {modalState && (
           <CreateUserForm
             key={modalState.mode === 'edit' ? modalState.user.id : 'create'}
             initialValues={modalState.mode === 'edit' ? modalState.user : undefined}
+            existingUsers={users}
             onSubmit={handleSubmit}
             onCancel={() => setModalState(null)}
           />
         )}
       </Modal>
 
-      <Modal open={deleteTarget !== null} title="Delete profile" onClose={() => setDeleteTarget(null)}>
+      <Modal open={deleteTarget !== null} title="Eliminar perfil" onClose={() => setDeleteTarget(null)}>
         <p className="mb-4 text-sm text-neutral-600 dark:text-neutral-400">
-          Delete <strong>{deleteTarget?.name}</strong>? This cannot be undone.
+          ¿Eliminar <strong>{deleteTarget?.name}</strong>? Esta acción no se puede deshacer.
         </p>
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={() => setDeleteTarget(null)}>
-            Cancel
+            Cancelar
           </Button>
           <Button variant="danger" onClick={handleConfirmDelete}>
-            Delete
+            Eliminar
           </Button>
         </div>
       </Modal>

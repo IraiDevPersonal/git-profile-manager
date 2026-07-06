@@ -4,6 +4,7 @@ import type {
   CreateUserInput,
   GitStatus,
   GitUser,
+  SshKeyInfo,
   UpdateUserInput,
   UsersListResult
 } from '@shared/types'
@@ -20,5 +21,6 @@ export const ipcClient = {
     invoke(IpcChannels.UsersUpdate, id, updates),
   deleteUser: (id: string): Promise<void> => invoke(IpcChannels.UsersDelete, id),
   activateUser: (id: string): Promise<ActivationResult> => invoke(IpcChannels.UsersActivate, id),
-  getGitStatus: (): Promise<GitStatus> => invoke(IpcChannels.GitGetStatus)
+  getGitStatus: (): Promise<GitStatus> => invoke(IpcChannels.GitGetStatus),
+  listSshKeys: (): Promise<SshKeyInfo[]> => invoke(IpcChannels.SshListKeys)
 }

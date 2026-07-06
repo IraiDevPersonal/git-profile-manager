@@ -1,7 +1,7 @@
 import { ipcMain, type IpcMainInvokeEvent } from 'electron'
 import { ZodError } from 'zod'
 import { IpcChannels } from '@shared/ipc-channels'
-import type { ActivationResult, GitStatus, GitUser, UsersListResult } from '@shared/types'
+import type { ActivationResult, GitStatus, GitUser, SshKeyInfo, UsersListResult } from '@shared/types'
 import type { DatabaseService } from './services/database'
 import type { GitService } from './services/git'
 import type { SSHService } from './services/ssh'
@@ -37,7 +37,7 @@ function handle<Args extends unknown[], Result>(
         throw new Error(error.message)
       }
       logger.error(`${channel} failed unexpectedly`, { error: String(error) })
-      throw new Error('Unexpected error. Check app.log for details.')
+      throw new Error('Ocurrió un error inesperado. Revisa app.log para más detalles.')
     }
   })
 }
@@ -63,7 +63,7 @@ export function registerIpcHandlers({ db, git, ssh }: Dependencies): void {
   handle<[unknown], void>(IpcChannels.UsersDelete, async (rawId) => {
     const id = idSchema.parse(rawId)
     const user = db.getUserById(id)
-    if (!user) throw new NotFoundError('GitUser', id)
+    if (!user) throw new NotFoundError('el perfil', id)
     db.deleteUser(id)
     await ssh.removeConfigBlock(user.sshHostAlias)
   })
@@ -71,11 +71,11 @@ export function registerIpcHandlers({ db, git, ssh }: Dependencies): void {
   handle<[unknown], ActivationResult>(IpcChannels.UsersActivate, async (rawId) => {
     const id = idSchema.parse(rawId)
     const user = db.getUserById(id)
-    if (!user) throw new NotFoundError('GitUser', id)
+    if (!user) throw new NotFoundError('el perfil', id)
 
     const keyCheck = await ssh.validateKeyPath(user.sshKeyPath)
     if (!keyCheck.exists) {
-      throw new ValidationError(`SSH key not found at "${user.sshKeyPath}"`)
+      throw new ValidationError(`No se encontró la key SSH en "${user.sshKeyPath}"`)
     }
 
     await git.activate(user)
@@ -86,4 +86,6 @@ export function registerIpcHandlers({ db, git, ssh }: Dependencies): void {
   })
 
   handle<[], GitStatus>(IpcChannels.GitGetStatus, () => git.getStatus())
+
+  handle<[], SshKeyInfo[]>(IpcChannels.SshListKeys, () => ssh.listAvailableKeys())
 }

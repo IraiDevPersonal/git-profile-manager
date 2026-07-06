@@ -2,6 +2,7 @@ import { useState, type ChangeEvent, type FormEvent } from 'react'
 import type { CreateUserInput, GitUser } from '@shared/types'
 import { Button } from '../../../shared/components/Button'
 import { Input } from '../../../shared/components/Input'
+import { SshKeySelect } from './SshKeySelect'
 
 const EMPTY_FORM: CreateUserInput = {
   name: '',
@@ -13,15 +14,25 @@ const EMPTY_FORM: CreateUserInput = {
 
 interface CreateUserFormProps {
   initialValues?: GitUser
+  existingUsers: GitUser[]
   onSubmit: (input: CreateUserInput) => Promise<{ ok: true } | { ok: false; error: string }>
   onCancel: () => void
 }
 
 /** Handles both create and edit — the shape of the form never changes, only what happens on submit. */
-export function CreateUserForm({ initialValues, onSubmit, onCancel }: CreateUserFormProps): JSX.Element {
+export function CreateUserForm({
+  initialValues,
+  existingUsers,
+  onSubmit,
+  onCancel
+}: CreateUserFormProps): JSX.Element {
   const [form, setForm] = useState<CreateUserInput>(initialValues ?? EMPTY_FORM)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+
+  const usedKeyPaths = new Map(
+    existingUsers.filter((u) => u.id !== initialValues?.id).map((u) => [u.sshKeyPath, u.name])
+  )
 
   const update =
     (key: keyof CreateUserInput) =>
@@ -39,24 +50,28 @@ export function CreateUserForm({ initialValues, onSubmit, onCancel }: CreateUser
 
   return (
     <form onSubmit={handleSubmit}>
-      <Input label="Name" value={form.name} onChange={update('name')} required />
-      <Input label="Email" type="email" value={form.email} onChange={update('email')} required />
+      <Input label="Nombre" value={form.name} onChange={update('name')} required />
       <Input
-        label="SSH key path"
-        placeholder="~/.ssh/id_ed25519_work"
-        value={form.sshKeyPath}
-        onChange={update('sshKeyPath')}
+        label="Correo electrónico"
+        type="email"
+        value={form.email}
+        onChange={update('email')}
         required
       />
+      <SshKeySelect
+        value={form.sshKeyPath}
+        onChange={(path) => setForm((f) => ({ ...f, sshKeyPath: path }))}
+        usedBy={usedKeyPaths}
+      />
       <Input
-        label="SSH host"
+        label="Host SSH"
         placeholder="github.com"
         value={form.sshHostName}
         onChange={update('sshHostName')}
         required
       />
       <Input
-        label="SSH host alias"
+        label="Alias del host SSH"
         placeholder="github.com-work"
         value={form.sshHostAlias}
         onChange={update('sshHostAlias')}
@@ -65,10 +80,10 @@ export function CreateUserForm({ initialValues, onSubmit, onCancel }: CreateUser
       {error && <p className="text-xs text-red-600">{error}</p>}
       <div className="mt-4 flex justify-end gap-2">
         <Button type="button" variant="secondary" onClick={onCancel}>
-          Cancel
+          Cancelar
         </Button>
         <Button type="submit" disabled={submitting}>
-          {submitting ? 'Saving…' : 'Save'}
+          {submitting ? 'Guardando…' : 'Guardar'}
         </Button>
       </div>
     </form>
