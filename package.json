@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
-    "postinstall": "electron-rebuild -f -w better-sqlite3",
+    "postinstall": "electron-builder install-app-deps",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json --composite false",
     "typecheck": "npm run typecheck:node && npm run typecheck:web",
@@ -23,7 +23,6 @@
     "zod": "^3.24.1"
   },
   "devDependencies": {
-    "@electron/rebuild": "^3.7.1",
     "@electron-toolkit/tsconfig": "^1.0.1",
     "@eslint/js": "^9.17.0",
     "@tailwindcss/vite": "^4.3.2",
