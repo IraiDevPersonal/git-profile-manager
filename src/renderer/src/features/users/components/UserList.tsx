@@ -11,7 +11,7 @@ interface UserListProps {
 
 export function UserList({ users, activeUserId, onActivate, onEdit, onDelete }: UserListProps): JSX.Element {
   if (users.length === 0) {
-    return <p className="py-8 text-center text-neutral-500">Aún no hay perfiles. Crea uno para empezar.</p>
+    return <p className="py-8 text-center text-muted-foreground">Aún no hay perfiles. Crea uno para empezar.</p>
   }
 
   return (

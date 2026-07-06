@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button } from '../../../shared/components/Button'
+import { Button } from '../../../components/ui/button'
 
 interface ActivateButtonProps {
   onActivate: () => Promise<{ ok: true } | { ok: false; error: string }>
@@ -19,11 +19,11 @@ export function ActivateButton({ onActivate }: ActivateButtonProps): JSX.Element
   }
 
   return (
-    <div className="flex flex-col gap-0.5">
-      <Button onClick={handleClick} disabled={busy}>
+    <div className="flex flex-col items-end gap-0.5">
+      <Button size="sm" onClick={handleClick} disabled={busy}>
         {busy ? 'Activando…' : 'Activar'}
       </Button>
-      {error && <span className="text-xs text-red-600">{error}</span>}
+      {error && <span className="text-xs text-destructive">{error}</span>}
     </div>
   )
 }

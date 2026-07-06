@@ -1,7 +1,8 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import type { CreateUserInput, GitUser } from '@shared/types'
-import { Button } from '../../../shared/components/Button'
-import { Input } from '../../../shared/components/Input'
+import { Button } from '../../../components/ui/button'
+import { Input } from '../../../components/ui/input'
+import { Label } from '../../../components/ui/label'
 import { SshKeySelect } from './SshKeySelect'
 import { SshHostSelect } from './SshHostSelect'
 
@@ -51,14 +52,14 @@ export function CreateUserForm({
 
   return (
     <form onSubmit={handleSubmit}>
-      <Input label="Nombre" value={form.name} onChange={update('name')} required />
-      <Input
-        label="Correo electrónico"
-        type="email"
-        value={form.email}
-        onChange={update('email')}
-        required
-      />
+      <div className="mb-3 flex flex-col gap-1.5">
+        <Label htmlFor="profile-name">Nombre</Label>
+        <Input id="profile-name" value={form.name} onChange={update('name')} required />
+      </div>
+      <div className="mb-3 flex flex-col gap-1.5">
+        <Label htmlFor="profile-email">Correo electrónico</Label>
+        <Input id="profile-email" type="email" value={form.email} onChange={update('email')} required />
+      </div>
       <SshKeySelect
         value={form.sshKeyPath}
         onChange={(path) => setForm((f) => ({ ...f, sshKeyPath: path }))}
@@ -68,16 +69,19 @@ export function CreateUserForm({
         value={form.sshHostName}
         onChange={(host) => setForm((f) => ({ ...f, sshHostName: host }))}
       />
-      <Input
-        label="Alias del host SSH"
-        placeholder="github.com-work"
-        value={form.sshHostAlias}
-        onChange={update('sshHostAlias')}
-        required
-      />
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      <div className="mb-3 flex flex-col gap-1.5">
+        <Label htmlFor="profile-alias">Alias del host SSH</Label>
+        <Input
+          id="profile-alias"
+          placeholder="github.com-work"
+          value={form.sshHostAlias}
+          onChange={update('sshHostAlias')}
+          required
+        />
+      </div>
+      {error && <p className="text-xs text-destructive">{error}</p>}
       <div className="mt-4 flex justify-end gap-2">
-        <Button type="button" variant="secondary" onClick={onCancel}>
+        <Button type="button" variant="outline" onClick={onCancel}>
           Cancelar
         </Button>
         <Button type="submit" disabled={submitting}>

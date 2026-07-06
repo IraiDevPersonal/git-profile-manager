@@ -1,5 +1,8 @@
 import { useState, type ChangeEvent } from 'react'
-import { Input } from '../../../shared/components/Input'
+import { Button } from '../../../components/ui/button'
+import { Input } from '../../../components/ui/input'
+import { Label } from '../../../components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../components/ui/select'
 
 const MANUAL_OPTION = '__manual__'
 
@@ -22,50 +25,52 @@ export function SshHostSelect({ value, onChange }: SshHostSelectProps): JSX.Elem
 
   if (manualMode) {
     return (
-      <div>
+      <div className="mb-3 flex flex-col gap-1.5">
+        <Label htmlFor="ssh-host-manual">Host SSH</Label>
         <Input
-          label="Host SSH"
+          id="ssh-host-manual"
           placeholder="git.miempresa.com"
           value={value}
           onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(e.target.value)}
           required
         />
-        <button
+        <Button
           type="button"
-          className="-mt-2 mb-3 cursor-pointer text-xs text-blue-600 hover:underline"
+          variant="link"
+          className="h-auto w-fit p-0 text-xs"
           onClick={() => setManualMode(false)}
         >
           Elegir un host común
-        </button>
+        </Button>
       </div>
     )
   }
 
-  const handleChange = (e: ChangeEvent<HTMLSelectElement>): void => {
-    if (e.target.value === MANUAL_OPTION) {
+  const handleChange = (next: string): void => {
+    if (next === MANUAL_OPTION) {
       setManualMode(true)
       onChange('')
       return
     }
-    onChange(e.target.value)
+    onChange(next)
   }
 
   return (
-    <div className="mb-3 flex flex-col gap-1">
-      <label className="text-sm font-semibold">Host SSH</label>
-      <select
-        value={value}
-        onChange={handleChange}
-        required
-        className="rounded-md border border-neutral-300 bg-white px-2.5 py-2 text-sm text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
-      >
-        {COMMON_SSH_HOSTS.map((host) => (
-          <option key={host} value={host}>
-            {host}
-          </option>
-        ))}
-        <option value={MANUAL_OPTION}>Otro (escribir manualmente)…</option>
-      </select>
+    <div className="mb-3 flex flex-col gap-1.5">
+      <Label>Host SSH</Label>
+      <Select value={value || undefined} onValueChange={handleChange}>
+        <SelectTrigger className="w-full">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {COMMON_SSH_HOSTS.map((host) => (
+            <SelectItem key={host} value={host}>
+              {host}
+            </SelectItem>
+          ))}
+          <SelectItem value={MANUAL_OPTION}>Otro (escribir manualmente)…</SelectItem>
+        </SelectContent>
+      </Select>
     </div>
   )
 }
