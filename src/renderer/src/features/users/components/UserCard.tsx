@@ -25,16 +25,16 @@ export function UserCard({ user, isActive, onActivate, onEdit, onDelete }: UserC
       <div className="flex flex-shrink-0 items-center gap-2">
         {isActive ? (
           <span className="rounded-full border border-green-600 px-2.5 py-0.5 text-xs font-semibold text-green-600">
-            Active
+            Activo
           </span>
         ) : (
           <ActivateButton onActivate={onActivate} />
         )}
         <Button variant="secondary" onClick={onEdit}>
-          Edit
+          Editar
         </Button>
         <Button variant="danger" onClick={onDelete}>
-          Delete
+          Eliminar
         </Button>
       </div>
     </li>

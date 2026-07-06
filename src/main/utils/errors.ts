@@ -10,7 +10,7 @@ export class AppError extends Error {
 
 export class NotFoundError extends AppError {
   constructor(entity: string, id: string) {
-    super('NOT_FOUND', `${entity} with id "${id}" was not found`)
+    super('NOT_FOUND', `No se encontró ${entity} con id "${id}"`)
     this.name = 'NotFoundError'
   }
 }

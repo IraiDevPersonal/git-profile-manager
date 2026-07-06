@@ -54,8 +54,8 @@ app.whenReady().then(() => {
     const message = error instanceof Error ? error.message : String(error)
     logger.error('Failed to start the app', { error: message })
     dialog.showErrorBox(
-      'Git Config Manager failed to start',
-      `${message}\n\nCheck app.log for details.`
+      'Git Config Manager no pudo iniciar',
+      `${message}\n\nRevisa app.log para más detalles.`
     )
     app.quit()
   }

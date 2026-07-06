@@ -23,7 +23,7 @@ export function Modal({ open, title, onClose, children }: ModalProps): JSX.Eleme
           <button
             className="cursor-pointer text-xl leading-none text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100"
             onClick={onClose}
-            aria-label="Close"
+            aria-label="Cerrar"
           >
             ×
           </button>

@@ -5,7 +5,7 @@ import { NotFoundError, ValidationError } from '../utils/errors'
 
 function translateSqliteError(err: unknown): Error {
   if (err instanceof Error && (err as { code?: string }).code === 'SQLITE_CONSTRAINT_UNIQUE') {
-    return new ValidationError('This SSH host alias is already used by another profile.')
+    return new ValidationError('Este alias de host SSH ya lo está usando otro perfil.')
   }
   return err instanceof Error ? err : new Error(String(err))
 }
@@ -107,7 +107,7 @@ export class DatabaseService {
 
   updateUser(id: string, updates: UpdateUserInput): GitUser {
     const existing = this.getUserById(id)
-    if (!existing) throw new NotFoundError('GitUser', id)
+    if (!existing) throw new NotFoundError('el perfil', id)
 
     const merged: GitUser = {
       ...existing,
@@ -133,7 +133,7 @@ export class DatabaseService {
 
   deleteUser(id: string): void {
     const result = this.db.prepare('DELETE FROM git_users WHERE id = ?').run(id)
-    if (result.changes === 0) throw new NotFoundError('GitUser', id)
+    if (result.changes === 0) throw new NotFoundError('el perfil', id)
 
     if (this.getActiveUserId() === id) {
       this.db.prepare('DELETE FROM app_settings WHERE key = ?').run(ACTIVE_USER_KEY)

@@ -25,7 +25,7 @@ function ToastItem({ type, message, onDismiss }: ToastMessage & { onDismiss: () 
   return (
     <div className={`flex items-center gap-3 rounded-md border px-3 py-2 text-sm shadow-lg ${TOAST_STYLES[type]}`}>
       <span>{message}</span>
-      <button onClick={onDismiss} className="cursor-pointer text-current opacity-70 hover:opacity-100" aria-label="Dismiss">
+      <button onClick={onDismiss} className="cursor-pointer text-current opacity-70 hover:opacity-100" aria-label="Descartar">
         ×
       </button>
     </div>

@@ -11,7 +11,7 @@ function runGit(args: string[]): Promise<{ stdout: string; code: number }> {
     execFile('git', args, (error, stdout) => {
       if (error && typeof (error as NodeJS.ErrnoException).code !== 'number') {
         // Spawn-level failure (e.g. git binary not found), not a git exit code.
-        reject(new GitCommandError(`Failed to run git: ${error.message}`))
+        reject(new GitCommandError(`No se pudo ejecutar git: ${error.message}`))
         return
       }
       const code = error ? ((error as { code?: number }).code ?? 1) : 0
@@ -24,12 +24,12 @@ export class GitService {
   async activate(user: GitUser): Promise<void> {
     const nameResult = await runGit(['config', '--global', 'user.name', user.name])
     if (nameResult.code !== 0) {
-      throw new GitCommandError(`Failed to set git user.name for "${user.name}"`)
+      throw new GitCommandError(`No se pudo configurar user.name como "${user.name}"`)
     }
 
     const emailResult = await runGit(['config', '--global', 'user.email', user.email])
     if (emailResult.code !== 0) {
-      throw new GitCommandError(`Failed to set git user.email for "${user.email}"`)
+      throw new GitCommandError(`No se pudo configurar user.email como "${user.email}"`)
     }
   }
 
