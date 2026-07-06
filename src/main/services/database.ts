@@ -1,7 +1,14 @@
 import Database from 'better-sqlite3'
 import { randomUUID } from 'crypto'
 import type { CreateUserInput, GitUser, UpdateUserInput } from '@shared/types'
-import { NotFoundError } from '../utils/errors'
+import { NotFoundError, ValidationError } from '../utils/errors'
+
+function translateSqliteError(err: unknown): Error {
+  if (err instanceof Error && (err as { code?: string }).code === 'SQLITE_CONSTRAINT_UNIQUE') {
+    return new ValidationError('This SSH host alias is already used by another profile.')
+  }
+  return err instanceof Error ? err : new Error(String(err))
+}
 
 const SCHEMA = `
   CREATE TABLE IF NOT EXISTS git_users (
@@ -84,12 +91,16 @@ export class DatabaseService {
       updatedAt: now
     }
 
-    this.db
-      .prepare(
-        `INSERT INTO git_users (id, name, email, ssh_key_path, ssh_host_name, ssh_host_alias, created_at, updated_at)
-         VALUES (@id, @name, @email, @sshKeyPath, @sshHostName, @sshHostAlias, @createdAt, @updatedAt)`
-      )
-      .run(user)
+    try {
+      this.db
+        .prepare(
+          `INSERT INTO git_users (id, name, email, ssh_key_path, ssh_host_name, ssh_host_alias, created_at, updated_at)
+           VALUES (@id, @name, @email, @sshKeyPath, @sshHostName, @sshHostAlias, @createdAt, @updatedAt)`
+        )
+        .run(user)
+    } catch (err) {
+      throw translateSqliteError(err)
+    }
 
     return user
   }
@@ -104,14 +115,18 @@ export class DatabaseService {
       updatedAt: new Date().toISOString()
     }
 
-    this.db
-      .prepare(
-        `UPDATE git_users
-         SET name = @name, email = @email, ssh_key_path = @sshKeyPath,
-             ssh_host_name = @sshHostName, ssh_host_alias = @sshHostAlias, updated_at = @updatedAt
-         WHERE id = @id`
-      )
-      .run(merged)
+    try {
+      this.db
+        .prepare(
+          `UPDATE git_users
+           SET name = @name, email = @email, ssh_key_path = @sshKeyPath,
+               ssh_host_name = @sshHostName, ssh_host_alias = @sshHostAlias, updated_at = @updatedAt
+           WHERE id = @id`
+        )
+        .run(merged)
+    } catch (err) {
+      throw translateSqliteError(err)
+    }
 
     return merged
   }

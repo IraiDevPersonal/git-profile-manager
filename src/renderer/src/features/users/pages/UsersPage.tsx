@@ -2,29 +2,45 @@ import { useState } from 'react'
 import type { CreateUserInput, GitUser } from '@shared/types'
 import { Button } from '../../../shared/components/Button'
 import { Modal } from '../../../shared/components/Modal'
+import { useToast } from '../../../shared/components/Toast'
 import { useUsers } from '../hooks/useUsers'
 import { UserList } from '../components/UserList'
 import { CreateUserForm } from '../components/CreateUserForm'
 
 type ModalState = { mode: 'create' } | { mode: 'edit'; user: GitUser } | null
+type ActionResult = { ok: true } | { ok: false; error: string }
 
 export function UsersPage(): JSX.Element {
   const { users, activeUserId, gitStatus, loading, error, createUser, updateUser, deleteUser, activateUser } =
     useUsers()
+  const { showToast } = useToast()
   const [modalState, setModalState] = useState<ModalState>(null)
+  const [deleteTarget, setDeleteTarget] = useState<GitUser | null>(null)
 
-  const handleDelete = async (id: string): Promise<void> => {
-    if (!window.confirm('Delete this profile? This cannot be undone.')) return
-    const result = await deleteUser(id)
-    if (!result.ok) window.alert(result.error)
+  const handleActivate = async (id: string): Promise<ActionResult> => {
+    const result = await activateUser(id)
+    if (result.ok) showToast({ type: 'success', message: 'Profile activated' })
+    return result
   }
 
-  const handleSubmit = async (
-    input: CreateUserInput
-  ): Promise<{ ok: true } | { ok: false; error: string }> => {
-    const result =
-      modalState?.mode === 'edit' ? await updateUser(modalState.user.id, input) : await createUser(input)
-    if (result.ok) setModalState(null)
+  const handleConfirmDelete = async (): Promise<void> => {
+    if (!deleteTarget) return
+    const result = await deleteUser(deleteTarget.id)
+    setDeleteTarget(null)
+    showToast(
+      result.ok
+        ? { type: 'success', message: 'Profile deleted' }
+        : { type: 'error', message: result.error }
+    )
+  }
+
+  const handleSubmit = async (input: CreateUserInput): Promise<ActionResult> => {
+    const isEdit = modalState?.mode === 'edit'
+    const result = isEdit ? await updateUser(modalState.user.id, input) : await createUser(input)
+    if (result.ok) {
+      setModalState(null)
+      showToast({ type: 'success', message: isEdit ? 'Profile updated' : 'Profile created' })
+    }
     return result
   }
 
@@ -50,9 +66,9 @@ export function UsersPage(): JSX.Element {
         <UserList
           users={users}
           activeUserId={activeUserId}
-          onActivate={activateUser}
+          onActivate={handleActivate}
           onEdit={(user) => setModalState({ mode: 'edit', user })}
-          onDelete={handleDelete}
+          onDelete={(id) => setDeleteTarget(users.find((u) => u.id === id) ?? null)}
         />
       )}
 
@@ -69,6 +85,20 @@ export function UsersPage(): JSX.Element {
             onCancel={() => setModalState(null)}
           />
         )}
+      </Modal>
+
+      <Modal open={deleteTarget !== null} title="Delete profile" onClose={() => setDeleteTarget(null)}>
+        <p className="mb-4 text-sm text-neutral-600 dark:text-neutral-400">
+          Delete <strong>{deleteTarget?.name}</strong>? This cannot be undone.
+        </p>
+        <div className="flex justify-end gap-2">
+          <Button variant="secondary" onClick={() => setDeleteTarget(null)}>
+            Cancel
+          </Button>
+          <Button variant="danger" onClick={handleConfirmDelete}>
+            Delete
+          </Button>
+        </div>
       </Modal>
     </div>
   )

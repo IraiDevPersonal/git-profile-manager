@@ -1,4 +1,5 @@
 import { ipcMain, type IpcMainInvokeEvent } from 'electron'
+import { ZodError } from 'zod'
 import { IpcChannels } from '@shared/ipc-channels'
 import type { ActivationResult, GitStatus, GitUser, UsersListResult } from '@shared/types'
 import type { DatabaseService } from './services/database'
@@ -7,6 +8,10 @@ import type { SSHService } from './services/ssh'
 import { AppError, NotFoundError, ValidationError } from './utils/errors'
 import { createUserSchema, idSchema, updateUserSchema } from './utils/validators'
 import { logger } from './services/logger'
+
+function formatZodError(error: ZodError): string {
+  return error.issues.map((issue) => issue.message).join('; ')
+}
 
 interface Dependencies {
   db: DatabaseService
@@ -22,6 +27,11 @@ function handle<Args extends unknown[], Result>(
     try {
       return await fn(...args)
     } catch (error) {
+      if (error instanceof ZodError) {
+        const message = formatZodError(error)
+        logger.warn(`${channel} rejected input`, { issues: error.issues })
+        throw new Error(message)
+      }
       if (error instanceof AppError) {
         logger.warn(`${channel} rejected`, { code: error.code, message: error.message })
         throw new Error(error.message)
