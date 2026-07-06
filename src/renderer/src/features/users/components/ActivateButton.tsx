@@ -19,11 +19,11 @@ export function ActivateButton({ onActivate }: ActivateButtonProps): JSX.Element
   }
 
   return (
-    <div className="activate-button">
+    <div className="flex flex-col gap-0.5">
       <Button onClick={handleClick} disabled={busy}>
         {busy ? 'Activating…' : 'Activate'}
       </Button>
-      {error && <span className="field-error">{error}</span>}
+      {error && <span className="text-xs text-red-600">{error}</span>}
     </div>
   )
 }

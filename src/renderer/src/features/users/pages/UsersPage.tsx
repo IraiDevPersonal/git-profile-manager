@@ -29,12 +29,12 @@ export function UsersPage(): JSX.Element {
   }
 
   return (
-    <div className="users-page">
-      <header className="users-page__header">
+    <div className="mx-auto max-w-2xl p-6">
+      <header className="mb-5 flex items-start justify-between">
         <div>
-          <h1>Git profiles</h1>
+          <h1 className="mb-1 text-xl font-semibold">Git profiles</h1>
           {gitStatus && (
-            <p className="git-status">
+            <p className="text-sm text-neutral-500">
               System identity: {gitStatus.name ?? 'unset'} &lt;{gitStatus.email ?? 'unset'}&gt;
             </p>
           )}
@@ -42,7 +42,7 @@ export function UsersPage(): JSX.Element {
         <Button onClick={() => setModalState({ mode: 'create' })}>New profile</Button>
       </header>
 
-      {error && <p className="form-error">{error}</p>}
+      {error && <p className="text-xs text-red-600">{error}</p>}
 
       {loading ? (
         <p>Loading…</p>

@@ -38,7 +38,7 @@ export function CreateUserForm({ initialValues, onSubmit, onCancel }: CreateUser
   }
 
   return (
-    <form onSubmit={handleSubmit} className="user-form">
+    <form onSubmit={handleSubmit}>
       <Input label="Name" value={form.name} onChange={update('name')} required />
       <Input label="Email" type="email" value={form.email} onChange={update('email')} required />
       <Input
@@ -62,8 +62,8 @@ export function CreateUserForm({ initialValues, onSubmit, onCancel }: CreateUser
         onChange={update('sshHostAlias')}
         required
       />
-      {error && <p className="form-error">{error}</p>}
-      <div className="user-form__actions">
+      {error && <p className="text-xs text-red-600">{error}</p>}
+      <div className="mt-4 flex justify-end gap-2">
         <Button type="button" variant="secondary" onClick={onCancel}>
           Cancel
         </Button>

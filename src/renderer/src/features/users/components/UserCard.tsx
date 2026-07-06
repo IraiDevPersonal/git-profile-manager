@@ -11,17 +11,25 @@ interface UserCardProps {
 }
 
 export function UserCard({ user, isActive, onActivate, onEdit, onDelete }: UserCardProps): JSX.Element {
+  const borderClass = isActive ? 'border-green-600' : 'border-neutral-300 dark:border-neutral-700'
+
   return (
-    <li className={`user-card${isActive ? ' user-card--active' : ''}`}>
-      <div className="user-card__info">
+    <li className={`flex items-center justify-between gap-4 rounded-lg border p-3 ${borderClass}`}>
+      <div className="flex min-w-0 flex-col gap-0.5">
         <strong>{user.name}</strong>
         <span>{user.email}</span>
-        <code>
+        <code className="break-words text-xs text-neutral-500">
           {user.sshHostAlias} → {user.sshKeyPath}
         </code>
       </div>
-      <div className="user-card__actions">
-        {isActive ? <span className="badge">Active</span> : <ActivateButton onActivate={onActivate} />}
+      <div className="flex flex-shrink-0 items-center gap-2">
+        {isActive ? (
+          <span className="rounded-full border border-green-600 px-2.5 py-0.5 text-xs font-semibold text-green-600">
+            Active
+          </span>
+        ) : (
+          <ActivateButton onActivate={onActivate} />
+        )}
         <Button variant="secondary" onClick={onEdit}>
           Edit
         </Button>

@@ -11,11 +11,11 @@ interface UserListProps {
 
 export function UserList({ users, activeUserId, onActivate, onEdit, onDelete }: UserListProps): JSX.Element {
   if (users.length === 0) {
-    return <p className="empty-state">No profiles yet. Create one to get started.</p>
+    return <p className="py-8 text-center text-neutral-500">No profiles yet. Create one to get started.</p>
   }
 
   return (
-    <ul className="user-list">
+    <ul className="flex flex-col gap-3">
       {users.map((user) => (
         <UserCard
           key={user.id}
