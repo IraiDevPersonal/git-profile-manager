@@ -3,12 +3,13 @@ import type { CreateUserInput, GitUser } from '@shared/types'
 import { Button } from '../../../shared/components/Button'
 import { Input } from '../../../shared/components/Input'
 import { SshKeySelect } from './SshKeySelect'
+import { SshHostSelect } from './SshHostSelect'
 
 const EMPTY_FORM: CreateUserInput = {
   name: '',
   email: '',
   sshKeyPath: '',
-  sshHostName: '',
+  sshHostName: 'github.com',
   sshHostAlias: ''
 }
 
@@ -63,12 +64,9 @@ export function CreateUserForm({
         onChange={(path) => setForm((f) => ({ ...f, sshKeyPath: path }))}
         usedBy={usedKeyPaths}
       />
-      <Input
-        label="Host SSH"
-        placeholder="github.com"
+      <SshHostSelect
         value={form.sshHostName}
-        onChange={update('sshHostName')}
-        required
+        onChange={(host) => setForm((f) => ({ ...f, sshHostName: host }))}
       />
       <Input
         label="Alias del host SSH"
