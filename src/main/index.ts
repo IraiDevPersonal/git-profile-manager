@@ -1,4 +1,4 @@
-import { app, BrowserWindow, shell } from 'electron'
+import { app, BrowserWindow, dialog, shell } from 'electron'
 import { join } from 'path'
 import { DatabaseService } from './services/database'
 import { GitService } from './services/git'
@@ -39,16 +39,26 @@ function createWindow(): void {
 }
 
 app.whenReady().then(() => {
-  db = new DatabaseService(getDatabasePath())
-  logger.info('Database ready', { path: getDatabasePath() })
+  try {
+    db = new DatabaseService(getDatabasePath())
+    logger.info('Database ready', { path: getDatabasePath() })
 
-  registerIpcHandlers({ db, git: new GitService(), ssh: new SSHService() })
+    registerIpcHandlers({ db, git: new GitService(), ssh: new SSHService() })
 
-  createWindow()
+    createWindow()
 
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
-  })
+    app.on('activate', () => {
+      if (BrowserWindow.getAllWindows().length === 0) createWindow()
+    })
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    logger.error('Failed to start the app', { error: message })
+    dialog.showErrorBox(
+      'Git Config Manager failed to start',
+      `${message}\n\nCheck app.log for details.`
+    )
+    app.quit()
+  }
 })
 
 app.on('window-all-closed', () => {
