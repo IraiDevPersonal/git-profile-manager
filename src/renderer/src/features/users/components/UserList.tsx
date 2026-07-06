@@ -1,0 +1,31 @@
+import type { GitUser } from '@shared/types'
+import { UserCard } from './UserCard'
+
+interface UserListProps {
+  users: GitUser[]
+  activeUserId: string | null
+  onActivate: (id: string) => Promise<{ ok: true } | { ok: false; error: string }>
+  onEdit: (user: GitUser) => void
+  onDelete: (id: string) => void
+}
+
+export function UserList({ users, activeUserId, onActivate, onEdit, onDelete }: UserListProps): JSX.Element {
+  if (users.length === 0) {
+    return <p className="empty-state">No profiles yet. Create one to get started.</p>
+  }
+
+  return (
+    <ul className="user-list">
+      {users.map((user) => (
+        <UserCard
+          key={user.id}
+          user={user}
+          isActive={user.id === activeUserId}
+          onActivate={() => onActivate(user.id)}
+          onEdit={() => onEdit(user)}
+          onDelete={() => onDelete(user.id)}
+        />
+      ))}
+    </ul>
+  )
+}
