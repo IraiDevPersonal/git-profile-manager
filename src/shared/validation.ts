@@ -12,7 +12,14 @@ export const createUserSchema = z.object({
     .trim()
     .min(1, 'El host SSH es obligatorio')
     .regex(hostNamePattern, 'El host solo puede contener letras, números, puntos y guiones'),
-  sshHostAlias: z.string().trim().min(1, 'El alias del host SSH es obligatorio')
+  sshHostAlias: z
+    .string()
+    .trim()
+    .min(1, 'El alias del host SSH es obligatorio')
+    .regex(
+      /^\S+$/,
+      'El alias no puede contener espacios (ssh_config trata un espacio como separador de varios hosts)'
+    )
 })
 
 export const updateUserSchema = createUserSchema.partial()
