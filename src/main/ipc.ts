@@ -2,11 +2,12 @@ import { ipcMain, type IpcMainInvokeEvent } from 'electron'
 import { ZodError } from 'zod'
 import { IpcChannels } from '@shared/ipc-channels'
 import type { ActivationResult, GitStatus, GitUser, SshKeyInfo, UsersListResult } from '@shared/types'
+import { createUserSchema, updateUserSchema } from '@shared/validation'
 import type { DatabaseService } from './services/database'
 import type { GitService } from './services/git'
 import type { SSHService } from './services/ssh'
 import { AppError, NotFoundError, ValidationError } from './utils/errors'
-import { createUserSchema, idSchema, updateUserSchema } from './utils/validators'
+import { idSchema } from './utils/validators'
 import { logger } from './services/logger'
 
 function formatZodError(error: ZodError): string {

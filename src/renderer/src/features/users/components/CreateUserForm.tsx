@@ -1,4 +1,7 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { useState } from 'react'
+import { Controller, useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { createUserSchema } from '@shared/validation'
 import type { CreateUserInput, GitUser } from '@shared/types'
 import { Button } from '../../../components/ui/button'
 import { Input } from '../../../components/ui/input'
@@ -28,64 +31,71 @@ export function CreateUserForm({
   onSubmit,
   onCancel
 }: CreateUserFormProps): JSX.Element {
-  const [form, setForm] = useState<CreateUserInput>(initialValues ?? EMPTY_FORM)
-  const [error, setError] = useState<string | null>(null)
-  const [submitting, setSubmitting] = useState(false)
+  const {
+    register,
+    control,
+    handleSubmit,
+    formState: { errors, isSubmitting }
+  } = useForm<CreateUserInput>({
+    resolver: zodResolver(createUserSchema),
+    defaultValues: initialValues ?? EMPTY_FORM
+  })
+  const [submitError, setSubmitError] = useState<string | null>(null)
 
   const usedKeyPaths = new Map(
     existingUsers.filter((u) => u.id !== initialValues?.id).map((u) => [u.sshKeyPath, u.name])
   )
 
-  const update =
-    (key: keyof CreateUserInput) =>
-    (e: ChangeEvent<HTMLInputElement>): void =>
-      setForm((f) => ({ ...f, [key]: e.target.value }))
-
-  const handleSubmit = async (e: FormEvent): Promise<void> => {
-    e.preventDefault()
-    setSubmitting(true)
-    setError(null)
-    const result = await onSubmit(form)
-    setSubmitting(false)
-    if (!result.ok) setError(result.error)
+  const onValid = async (values: CreateUserInput): Promise<void> => {
+    setSubmitError(null)
+    const result = await onSubmit(values)
+    if (!result.ok) setSubmitError(result.error)
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit(onValid)}>
       <div className="mb-3 flex flex-col gap-1.5">
         <Label htmlFor="profile-name">Nombre</Label>
-        <Input id="profile-name" value={form.name} onChange={update('name')} required />
+        <Input id="profile-name" {...register('name')} />
+        {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
       </div>
       <div className="mb-3 flex flex-col gap-1.5">
         <Label htmlFor="profile-email">Correo electrónico</Label>
-        <Input id="profile-email" type="email" value={form.email} onChange={update('email')} required />
+        <Input id="profile-email" type="email" {...register('email')} />
+        {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
       </div>
-      <SshKeySelect
-        value={form.sshKeyPath}
-        onChange={(path) => setForm((f) => ({ ...f, sshKeyPath: path }))}
-        usedBy={usedKeyPaths}
+      <Controller
+        name="sshKeyPath"
+        control={control}
+        render={({ field }) => (
+          <SshKeySelect value={field.value} onChange={field.onChange} usedBy={usedKeyPaths} />
+        )}
       />
-      <SshHostSelect
-        value={form.sshHostName}
-        onChange={(host) => setForm((f) => ({ ...f, sshHostName: host }))}
+      {errors.sshKeyPath && (
+        <p className="-mt-2 mb-3 text-xs text-destructive">{errors.sshKeyPath.message}</p>
+      )}
+      <Controller
+        name="sshHostName"
+        control={control}
+        render={({ field }) => <SshHostSelect value={field.value} onChange={field.onChange} />}
       />
+      {errors.sshHostName && (
+        <p className="-mt-2 mb-3 text-xs text-destructive">{errors.sshHostName.message}</p>
+      )}
       <div className="mb-3 flex flex-col gap-1.5">
         <Label htmlFor="profile-alias">Alias del host SSH</Label>
-        <Input
-          id="profile-alias"
-          placeholder="github.com-work"
-          value={form.sshHostAlias}
-          onChange={update('sshHostAlias')}
-          required
-        />
+        <Input id="profile-alias" placeholder="github.com-work" {...register('sshHostAlias')} />
+        {errors.sshHostAlias && (
+          <p className="text-xs text-destructive">{errors.sshHostAlias.message}</p>
+        )}
       </div>
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      {submitError && <p className="text-xs text-destructive">{submitError}</p>}
       <div className="mt-4 flex justify-end gap-2">
         <Button type="button" variant="outline" onClick={onCancel}>
           Cancelar
         </Button>
-        <Button type="submit" disabled={submitting}>
-          {submitting ? 'Guardando…' : 'Guardar'}
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? 'Guardando…' : 'Guardar'}
         </Button>
       </div>
     </form>

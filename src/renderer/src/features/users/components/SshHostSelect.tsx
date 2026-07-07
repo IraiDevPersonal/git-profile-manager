@@ -6,13 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 
 const MANUAL_OPTION = '__manual__'
 
-export const COMMON_SSH_HOSTS = [
-  'github.com',
-  'gitlab.com',
-  'bitbucket.org',
-  'ssh.dev.azure.com',
-  'codeberg.org'
-]
+export const COMMON_SSH_HOSTS = ['github.com', 'gitlab.com', 'bitbucket.org']
 
 interface SshHostSelectProps {
   value: string
