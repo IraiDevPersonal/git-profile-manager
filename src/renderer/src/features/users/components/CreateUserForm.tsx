@@ -58,7 +58,7 @@ export function CreateUserForm({
 
   return (
     <form onSubmit={handleSubmit(onValid)}>
-      <div className="mb-3 flex flex-col gap-1.5">
+      <div className="mb-3 flex flex-col gap-2">
         <Label htmlFor="profile-name">Nombre de usuario</Label>
         <Input id="profile-name" {...register("name")} />
         {errors.name && (
