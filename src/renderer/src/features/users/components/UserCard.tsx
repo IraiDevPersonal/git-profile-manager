@@ -46,11 +46,6 @@ function HostChip({ host }: { host: string }): JSX.Element {
   );
 }
 
-/**
- * The whole card activates the profile on click (a no-op while it's already
- * active). Edit/delete stay out of the way as icon-only buttons that only
- * appear on hover, so the click target for "activate" isn't cluttered.
- */
 export function UserCard({
   user,
   isActive,
