@@ -55,10 +55,39 @@ export function registerIpcHandlers({ db, git, ssh }: Dependencies): void {
     return db.createUser(parsed)
   })
 
-  handle<[unknown, unknown], GitUser>(IpcChannels.UsersUpdate, (rawId, rawUpdates) => {
+  handle<[unknown, unknown], GitUser>(IpcChannels.UsersUpdate, async (rawId, rawUpdates) => {
     const id = idSchema.parse(rawId)
     const updates = updateUserSchema.parse(rawUpdates)
-    return db.updateUser(id, updates)
+
+    const before = db.getUserById(id)
+    if (!before) throw new NotFoundError('el perfil', id)
+
+    const isActive = db.getActiveUserId() === id
+
+    // Editing the profile that's currently active must re-apply the change to the
+    // real git config right away — otherwise the DB and the system fall out of
+    // sync until the user deactivates and reactivates it. Validate before writing
+    // so a bad key edit doesn't leave the DB updated but the sync silently failed.
+    if (isActive) {
+      const merged = { ...before, ...updates }
+      const keyCheck = await ssh.validateKeyPath(merged.sshKeyPath)
+      if (!keyCheck.exists) {
+        throw new ValidationError(`No se encontró la key SSH en "${merged.sshKeyPath}"`)
+      }
+    }
+
+    const updated = db.updateUser(id, updates)
+
+    if (before.sshHostAlias !== updated.sshHostAlias) {
+      await ssh.removeConfigBlock(before.sshHostAlias)
+    }
+
+    if (isActive) {
+      await git.activate(updated)
+      await ssh.ensureConfigBlock(updated)
+    }
+
+    return updated
   })
 
   handle<[unknown], void>(IpcChannels.UsersDelete, async (rawId) => {

@@ -20,7 +20,13 @@ const HOST_CHIP_STYLES: Record<string, string> = {
   "gitlab.com":
     "border-orange-500/40 bg-orange-500/10 text-orange-600 dark:text-orange-400",
   "bitbucket.org":
-    "border-blue-500/40 bg-blue-500/10 text-blue-600 dark:text-blue-400",
+    "border-lime-500/40 bg-lime-500/10 text-lime-600 dark:text-lime-400",
+};
+
+const CARD_BORDER_STYLES: Record<string, string> = {
+  "github.com": "border-neutral-400 hover:border-neutral-300",
+  "gitlab.com": "border-orange-500 hover:border-orange-400",
+  "bitbucket.org": "border-lime-500 hover:border-lime-400",
 };
 
 function HostChip({ host }: { host: string }): JSX.Element {
@@ -29,7 +35,10 @@ function HostChip({ host }: { host: string }): JSX.Element {
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${classes}`}
+      className={cn(
+        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ",
+        classes,
+      )}
     >
       <Link2 className="size-3" />
       {host}
@@ -85,7 +94,7 @@ export function UserCard({
           "border border-zinc-800/80 bg-zinc-900/40 hover:bg-zinc-900/70",
           "group relative flex-row items-center justify-between gap-4 p-4 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           isActive
-            ? "border-emerald-500 border-dashed hover:border-emerald-400"
+            ? cn("border-dashed", CARD_BORDER_STYLES[user.sshHostName] ?? "")
             : "cursor-pointer hover:border-zinc-700 ",
           activating ? "opacity-60" : "",
         )}
@@ -96,10 +105,11 @@ export function UserCard({
             <HostChip host={user.sshHostName} />
           </div>
           <span className="text-sm">
-            {user.name} ({user.email})
+            {user.name}{" "}
+            <span className="text-muted-foreground">&lt;{user.email}&gt;</span>
           </span>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-            <span className="flex items-center gap-1">
+            <span className="flex items-center gap-1 text-muted-foreground font-mono">
               <KeyRound className="size-3 shrink-0" />
               <span className="break-all">{user.sshKeyPath}</span>
             </span>
