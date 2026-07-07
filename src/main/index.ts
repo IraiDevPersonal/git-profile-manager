@@ -10,12 +10,18 @@ import { getDatabasePath } from './utils/paths'
 let mainWindow: BrowserWindow | null = null
 let db: DatabaseService | null = null
 
+// Packaged builds get their icon from the OS bundle (icns/ico) automatically —
+// this path only resolves correctly when running from source in dev mode.
+const isDev = Boolean(process.env.ELECTRON_RENDERER_URL)
+const devIconPath = join(__dirname, '../../build/icon.png')
+
 function createWindow(): void {
   mainWindow = new BrowserWindow({
     width: 960,
     height: 640,
     show: false,
     autoHideMenuBar: true,
+    ...(isDev ? { icon: devIconPath } : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.mjs'),
       contextIsolation: true,
@@ -40,6 +46,10 @@ function createWindow(): void {
 
 app.whenReady().then(() => {
   try {
+    if (isDev && process.platform === 'darwin') {
+      app.dock?.setIcon(devIconPath)
+    }
+
     db = new DatabaseService(getDatabasePath())
     logger.info('Database ready', { path: getDatabasePath() })
 
